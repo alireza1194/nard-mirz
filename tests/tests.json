@@ -1,0 +1,120 @@
+[
+  {
+    "name": "Create, share, join and restore a private table",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "POST /api/rpc create/join/state",
+      "room persistence",
+      "two-player invitation",
+      "name and clock configuration",
+      "invite links",
+      "full room guard"
+    ],
+    "description": "Two independent actors join one room and retain the same players and room after reloading.",
+    "steps": [
+      "Actor A creates a table as سپید with a 10 minute clock.",
+      "Actor A copies the invitation link.",
+      "Actor B opens that link in a separate browser session and joins as سیاه.",
+      "Actor C opens the same invitation in a third session and attempts to join as سوم; verify the table is full.",
+      "Reload both sessions and inspect the player panels."
+    ],
+    "expected": "Both actors see the same room code, both player names, their correct colors, and the opening dice control; the clocks remain configured for 10 minutes."
+  },
+  {
+    "name": "Play a turn with legal destinations and an undo",
+    "viewport": "desktop",
+    "covers": [
+      "POST /api/rpc action",
+      "server dice",
+      "legal move destinations",
+      "move and undo",
+      "end turn",
+      "turn authorization",
+      "timer synchronization"
+    ],
+    "description": "Two actors complete a legal turn, undo a move, and observe the same board and clock across sessions.",
+    "setup": [
+      "Actor A creates a table as سپید.",
+      "Actor B joins the table as سیاه."
+    ],
+    "steps": [
+      "Roll the opening dice from either actor.",
+      "On the actor whose turn is shown, select an eligible checker and then a highlighted destination.",
+      "Verify both actors show the moved checker.",
+      "Use the undo control and verify both boards revert.",
+      "Complete all available dice moves and select پایان نوبت.",
+      "Reload the second actor session."
+    ],
+    "expected": "Only the active actor can move; legal destinations lead to valid moves, undo restores the checker, the turn changes on both devices, and only the active clock runs."
+  },
+  {
+    "name": "Finish and start another shared game",
+    "viewport": "desktop",
+    "covers": [
+      "POST /api/rpc action resign",
+      "resignation confirmation",
+      "POST /api/rpc rematch",
+      "winner state",
+      "new round persistence"
+    ],
+    "description": "Two actors finish a round through the visible resignation flow and both accept a rematch.",
+    "setup": [
+      "Actor A creates a table as سپید.",
+      "Actor B joins as سیاه."
+    ],
+    "steps": [
+      "Actor A selects تسلیم بازی and cancels the confirmation; verify the game continues.",
+      "Actor A selects تسلیم بازی again and confirms.",
+      "Both actors request another game from the winner dialog.",
+      "Reload both sessions."
+    ],
+    "expected": "Cancellation preserves the game, a confirmed resignation shows the same winner to both actors, and a mutual rematch restores all 15 checkers per color with reset clocks and the next round number."
+  },
+  {
+    "name": "Mobile validation and persistent appearance preferences",
+    "viewport": "mobile",
+    "covers": [
+      "required player name",
+      "invalid join code",
+      "sound and hints preferences",
+      "wood theme",
+      "mobile layout"
+    ],
+    "description": "The mobile UI rejects incomplete names and invalid room codes while retaining visual and sound preferences.",
+    "steps": [
+      "Open the table creation form, leave the player name empty and submit.",
+      "Switch to the join form and enter a player name and the invalid eight-character code ABCD2345.",
+      "Submit and inspect the room-not-found error, then close the dialog.",
+      "Open settings, select the darker wood and switch sound and move hints off.",
+      "Reload and reopen settings."
+    ],
+    "expected": "The empty name cannot be submitted, an invalid room cannot be joined, settings survive reload and there is no horizontal page scrolling."
+  },
+  {
+    "name": "A server failure never creates a false success",
+    "viewport": "desktop",
+    "covers": [
+      "POST /api/rpc error handling",
+      "failed room creation",
+      "visible recovery path"
+    ],
+    "description": "A failed backend response remains visible and does not show an invitation for an unknown room.",
+    "qa_faults": [
+      {
+        "method": "POST",
+        "path": "/api/rpc",
+        "status": 500,
+        "body_json": {
+          "error": "ارتباط با سرور برقرار نشد"
+        }
+      }
+    ],
+    "steps": [
+      "Open the new-table form.",
+      "Enter the player name سپید and submit.",
+      "Inspect the result without closing the dialog."
+    ],
+    "expected": "The backend failure message is visible and the form remains available for retry; no successful room or invite is claimed."
+  }
+]
