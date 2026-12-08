@@ -5,7 +5,7 @@ export async function callRpc(input) {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(90000),
     body: JSON.stringify(input),
   });
   const data = await response.json();
